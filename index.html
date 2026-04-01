@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clustering Playground</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <!-- <p class="eyebrow">demo</p>-->
+          <h1>Clustering Example</h1>
+          <p class="hero-copy">
+            Explore a dummy customer dataset, choose any two features for a 2D
+            view, and see how clustering changes when you switch algorithms or
+            parameters.
+          </p>
+        </div>
+        <div class="hero-card">
+          <p class="hero-card-label">Dataset</p>
+          <strong>180 synthetic customers</strong>
+          <span>Mixed numerical and discrete features</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="panel controls">
+          <section>
+            <div class="section-heading">
+              <h2>Data Source</h2>
+              <p>
+                Use the built-in customer sample or upload your own CSV with a
+                header row.
+              </p>
+            </div>
+
+            <div class="upload-card">
+              <label>
+                <span>CSV file</span>
+                <input id="csvInput" type="file" accept=".csv,text/csv" />
+              </label>
+
+              <div class="button-row">
+                <button
+                  id="loadSampleButton"
+                  class="ghost-button"
+                  type="button"
+                >
+                  Load sample data
+                </button>
+              </div>
+
+              <p id="dataSourceNote" class="upload-note">
+                Current source: built-in customer dataset
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div class="section-heading">
+              <h2>Features</h2>
+              <p>
+                Drag features into the X and Y targets or use the dropdowns
+                below.
+              </p>
+            </div>
+            <div
+              id="featureList"
+              class="feature-list"
+              aria-label="Available features"
+            ></div>
+          </section>
+
+          <section class="axis-section">
+            <div class="axis-targets">
+              <div class="axis-dropzone" data-axis="x">
+                <span class="axis-badge">X axis</span>
+                <strong id="xAxisDropLabel">Income</strong>
+                <small>Drop a feature here</small>
+              </div>
+              <div class="axis-dropzone" data-axis="y">
+                <span class="axis-badge">Y axis</span>
+                <strong id="yAxisDropLabel">Spending Score</strong>
+                <small>Drop a feature here</small>
+              </div>
+            </div>
+
+            <label>
+              <span>X feature</span>
+              <select id="xFeatureSelect"></select>
+            </label>
+
+            <label>
+              <span>Y feature</span>
+              <select id="yFeatureSelect"></select>
+            </label>
+          </section>
+
+          <section class="summary-grid" aria-label="Summary">
+            <div>
+              <span>Points</span>
+              <strong id="summaryCount">180</strong>
+            </div>
+            <div>
+              <span>Mode</span>
+              <strong id="summaryMode">Raw data</strong>
+            </div>
+            <div>
+              <span>X type</span>
+              <strong id="summaryXType">Numerical</strong>
+            </div>
+            <div>
+              <span>Y type</span>
+              <strong id="summaryYType">Numerical</strong>
+            </div>
+          </section>
+        </aside>
+
+        <section class="panel chart-panel">
+          <section class="clustering-panel">
+            <div class="section-heading">
+              <h2>Clustering</h2>
+              <p>
+                Apply clustering to the currently selected X and Y features,
+                then inspect the colored groups in the plot.
+              </p>
+            </div>
+
+            <div class="clustering-controls">
+              <label>
+                <span>Algorithm</span>
+                <select id="algorithmSelect">
+                  <option value="kmeans">K-means</option>
+                  <option value="hierarchical">Hierarchical</option>
+                </select>
+              </label>
+
+              <div id="parameterFields" class="parameter-fields"></div>
+
+              <div class="button-row">
+                <button id="fitButton" class="primary-button" type="button">
+                  Fit clusters
+                </button>
+                <button id="resetButton" class="ghost-button" type="button">
+                  Reset colors
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div class="chart-header">
+            <div>
+              <p class="eyebrow">Two-dimensional view</p>
+              <h2 id="chartTitle">Income vs Spending Score</h2>
+            </div>
+            <div id="legend" class="legend"></div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg
+              id="chart"
+              viewBox="0 0 860 560"
+              role="img"
+              aria-label="Scatter plot of selected customer features"
+            ></svg>
+            <div id="tooltip" class="tooltip" hidden></div>
+          </div>
+
+          <div class="chart-note">
+            Auto-scaling is applied whenever you switch features or refit
+            clustering.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
