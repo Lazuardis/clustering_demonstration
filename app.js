@@ -1,6 +1,11 @@
 const defaultFeatures = [
   { key: "age", label: "Age", type: "numerical" },
-  { key: "income", label: "Income", type: "numerical", formatter: formatCurrency },
+  {
+    key: "income",
+    label: "Income",
+    type: "numerical",
+    formatter: formatCurrency,
+  },
   { key: "spendingScore", label: "Spending Score", type: "numerical" },
   { key: "tenureMonths", label: "Tenure (Months)", type: "numerical" },
   { key: "visitsPerMonth", label: "Visits / Month", type: "numerical" },
@@ -8,10 +13,17 @@ const defaultFeatures = [
   { key: "region", label: "Region", type: "discrete" },
   { key: "segment", label: "Customer Segment", type: "discrete" },
   { key: "membership", label: "Membership", type: "discrete" },
-  { key: "channel", label: "Primary Channel", type: "discrete" }
+  { key: "channel", label: "Primary Channel", type: "discrete" },
 ];
 
-const palette = ["#006d77", "#ee9b00", "#bb3e03", "#9b2226", "#0a9396", "#ca6702"];
+const palette = [
+  "#006d77",
+  "#ee9b00",
+  "#03bb3d",
+  "#9b2226",
+  "#0a9396",
+  "#ff25ba",
+];
 const defaultData = generateCustomerData(180, 42);
 
 const state = {
@@ -24,8 +36,8 @@ const state = {
   algorithm: "kmeans",
   params: {
     kmeans: { clusterCount: 4 },
-    hierarchical: { clusterCount: 4 }
-  }
+    hierarchical: { clusterCount: 4 },
+  },
 };
 
 const elements = {
@@ -48,7 +60,7 @@ const elements = {
   summaryCount: document.getElementById("summaryCount"),
   summaryMode: document.getElementById("summaryMode"),
   summaryXType: document.getElementById("summaryXType"),
-  summaryYType: document.getElementById("summaryYType")
+  summaryYType: document.getElementById("summaryYType"),
 };
 
 initialize();
@@ -86,7 +98,9 @@ function populateFeatureControls() {
     pill.draggable = true;
     pill.dataset.featureKey = feature.key;
 
-    const typeBadge = feature.type ? `<span class="feature-type ${feature.type === "discrete" ? "discrete" : ""}">${feature.type}</span>` : "";
+    const typeBadge = feature.type
+      ? `<span class="feature-type ${feature.type === "discrete" ? "discrete" : ""}">${feature.type}</span>`
+      : "";
     pill.innerHTML = `<span>${feature.label}</span>${typeBadge}`;
     pill.addEventListener("dragstart", (event) => {
       event.dataTransfer.setData("text/plain", feature.key);
@@ -96,8 +110,18 @@ function populateFeatureControls() {
     });
     elements.featureList.appendChild(pill);
 
-    const xOption = new Option(feature.label, feature.key, false, feature.key === state.xFeature);
-    const yOption = new Option(feature.label, feature.key, false, feature.key === state.yFeature);
+    const xOption = new Option(
+      feature.label,
+      feature.key,
+      false,
+      feature.key === state.xFeature,
+    );
+    const yOption = new Option(
+      feature.label,
+      feature.key,
+      false,
+      feature.key === state.yFeature,
+    );
     elements.xSelect.add(xOption);
     elements.ySelect.add(yOption);
   });
@@ -154,7 +178,9 @@ function updateAxisFeature(axis, featureKey) {
   }
 
   if (state.xFeature === state.yFeature) {
-    const alternate = state.features.find((feature) => feature.key !== featureKey);
+    const alternate = state.features.find(
+      (feature) => feature.key !== featureKey,
+    );
     if (alternate) {
       if (axis === "x") {
         state.yFeature = alternate.key;
@@ -182,13 +208,26 @@ function cycleFeatureIntoAxes(featureKey) {
 }
 
 function fitClusters() {
-  const clusterCount = clampInteger(document.getElementById("clusterCountInput")?.value, 2, 8, 4);
+  const clusterCount = clampInteger(
+    document.getElementById("clusterCountInput")?.value,
+    2,
+    8,
+    4,
+  );
   state.params[state.algorithm] = { clusterCount };
 
   if (state.algorithm === "kmeans") {
-    state.clusterAssignments = runKMeans(getProjectedPoints(), clusterCount, 16);
+    state.clusterAssignments = runKMeans(
+      getProjectedPoints(),
+      clusterCount,
+      16,
+    );
   } else {
-    state.clusterAssignments = runHierarchical(getProjectedPoints(), clusterCount, "average");
+    state.clusterAssignments = runHierarchical(
+      getProjectedPoints(),
+      clusterCount,
+      "average",
+    );
   }
 
   render();
@@ -203,9 +242,15 @@ function render() {
   elements.yLabel.textContent = yFeature.label;
   elements.chartTitle.textContent = `${xFeature.label} vs ${yFeature.label}`;
   elements.summaryCount.textContent = String(state.data.length);
-  elements.summaryMode.textContent = state.clusterAssignments ? `${labelForAlgorithm(state.algorithm)} fit` : "Raw data";
-  elements.summaryXType.textContent = xFeature.type ? capitalize(xFeature.type) : "Uploaded";
-  elements.summaryYType.textContent = yFeature.type ? capitalize(yFeature.type) : "Uploaded";
+  elements.summaryMode.textContent = state.clusterAssignments
+    ? `${labelForAlgorithm(state.algorithm)} fit`
+    : "Raw data";
+  elements.summaryXType.textContent = xFeature.type
+    ? capitalize(xFeature.type)
+    : "Uploaded";
+  elements.summaryYType.textContent = yFeature.type
+    ? capitalize(yFeature.type)
+    : "Uploaded";
   elements.dataSourceNote.textContent = `Current source: ${state.datasetName}`;
 
   renderLegend();
@@ -219,9 +264,12 @@ function renderLegend() {
   }
 
   const clusterCount = Math.max(...state.clusterAssignments) + 1;
-  elements.legend.innerHTML = Array.from({ length: clusterCount }, (_, index) => {
-    return `<div class="legend-item"><span class="legend-swatch" style="background:${palette[index % palette.length]}"></span>Cluster ${index + 1}</div>`;
-  }).join("");
+  elements.legend.innerHTML = Array.from(
+    { length: clusterCount },
+    (_, index) => {
+      return `<div class="legend-item"><span class="legend-swatch" style="background:${palette[index % palette.length]}"></span>Cluster ${index + 1}</div>`;
+    },
+  ).join("");
 }
 
 function renderChart(projected, xFeature, yFeature) {
@@ -237,29 +285,48 @@ function renderChart(projected, xFeature, yFeature) {
   const xDomain = paddedDomain(Math.min(...xValues), Math.max(...xValues));
   const yDomain = paddedDomain(Math.min(...yValues), Math.max(...yValues));
 
-  const xScale = (value) => margin.left + ((value - xDomain[0]) / (xDomain[1] - xDomain[0])) * innerWidth;
-  const yScale = (value) => margin.top + innerHeight - ((value - yDomain[0]) / (yDomain[1] - yDomain[0])) * innerHeight;
+  const xScale = (value) =>
+    margin.left +
+    ((value - xDomain[0]) / (xDomain[1] - xDomain[0])) * innerWidth;
+  const yScale = (value) =>
+    margin.top +
+    innerHeight -
+    ((value - yDomain[0]) / (yDomain[1] - yDomain[0])) * innerHeight;
 
   const xTicks = buildTicks(xDomain[0], xDomain[1], xFeature);
   const yTicks = buildTicks(yDomain[0], yDomain[1], yFeature);
 
   const grid = [
-    ...xTicks.map((tick) => `<line class="grid-line" x1="${xScale(tick.value)}" x2="${xScale(tick.value)}" y1="${margin.top}" y2="${margin.top + innerHeight}"></line>`),
-    ...yTicks.map((tick) => `<line class="grid-line" x1="${margin.left}" x2="${margin.left + innerWidth}" y1="${yScale(tick.value)}" y2="${yScale(tick.value)}"></line>`)
+    ...xTicks.map(
+      (tick) =>
+        `<line class="grid-line" x1="${xScale(tick.value)}" x2="${xScale(tick.value)}" y1="${margin.top}" y2="${margin.top + innerHeight}"></line>`,
+    ),
+    ...yTicks.map(
+      (tick) =>
+        `<line class="grid-line" x1="${margin.left}" x2="${margin.left + innerWidth}" y1="${yScale(tick.value)}" y2="${yScale(tick.value)}"></line>`,
+    ),
   ].join("");
 
-  const xTickLabels = xTicks.map((tick) => {
-    return `<g><line class="axis-line" x1="${xScale(tick.value)}" x2="${xScale(tick.value)}" y1="${margin.top + innerHeight}" y2="${margin.top + innerHeight + 6}"></line><text class="tick-label" x="${xScale(tick.value)}" y="${height - 30}" text-anchor="middle">${escapeHtml(tick.label)}</text></g>`;
-  }).join("");
+  const xTickLabels = xTicks
+    .map((tick) => {
+      return `<g><line class="axis-line" x1="${xScale(tick.value)}" x2="${xScale(tick.value)}" y1="${margin.top + innerHeight}" y2="${margin.top + innerHeight + 6}"></line><text class="tick-label" x="${xScale(tick.value)}" y="${height - 30}" text-anchor="middle">${escapeHtml(tick.label)}</text></g>`;
+    })
+    .join("");
 
-  const yTickLabels = yTicks.map((tick) => {
-    return `<g><line class="axis-line" x1="${margin.left - 6}" x2="${margin.left}" y1="${yScale(tick.value)}" y2="${yScale(tick.value)}"></line><text class="tick-label" x="${margin.left - 12}" y="${yScale(tick.value) + 5}" text-anchor="end">${escapeHtml(tick.label)}</text></g>`;
-  }).join("");
+  const yTickLabels = yTicks
+    .map((tick) => {
+      return `<g><line class="axis-line" x1="${margin.left - 6}" x2="${margin.left}" y1="${yScale(tick.value)}" y2="${yScale(tick.value)}"></line><text class="tick-label" x="${margin.left - 12}" y="${yScale(tick.value) + 5}" text-anchor="end">${escapeHtml(tick.label)}</text></g>`;
+    })
+    .join("");
 
-  const pointsMarkup = projected.map((point, index) => {
-    const cluster = state.clusterAssignments ? state.clusterAssignments[index] : -1;
-    const color = cluster >= 0 ? palette[cluster % palette.length] : palette[0];
-    return `
+  const pointsMarkup = projected
+    .map((point, index) => {
+      const cluster = state.clusterAssignments
+        ? state.clusterAssignments[index]
+        : -1;
+      const color =
+        cluster >= 0 ? palette[cluster % palette.length] : palette[0];
+      return `
       <circle
         class="point"
         cx="${xScale(point.x)}"
@@ -272,7 +339,8 @@ function renderChart(projected, xFeature, yFeature) {
         data-index="${index}"
       ></circle>
     `;
-  }).join("");
+    })
+    .join("");
 
   svg.innerHTML = `
     <rect x="0" y="0" width="${width}" height="${height}" fill="transparent"></rect>
@@ -287,7 +355,9 @@ function renderChart(projected, xFeature, yFeature) {
   `;
 
   svg.querySelectorAll(".point").forEach((node) => {
-    node.addEventListener("mouseenter", (event) => showTooltip(event, Number(node.dataset.index)));
+    node.addEventListener("mouseenter", (event) =>
+      showTooltip(event, Number(node.dataset.index)),
+    );
     node.addEventListener("mousemove", (event) => moveTooltip(event));
     node.addEventListener("mouseleave", hideTooltip);
   });
@@ -297,7 +367,9 @@ function showTooltip(event, index) {
   const record = state.data[index];
   const xFeature = getFeature(state.xFeature);
   const yFeature = getFeature(state.yFeature);
-  const clusterLabel = state.clusterAssignments ? `Cluster ${state.clusterAssignments[index] + 1}` : "Unclustered";
+  const clusterLabel = state.clusterAssignments
+    ? `Cluster ${state.clusterAssignments[index] + 1}`
+    : "Unclustered";
 
   elements.tooltip.hidden = false;
   elements.tooltip.innerHTML = `
@@ -327,7 +399,7 @@ function getProjectedPoints() {
 
   return state.data.map((record) => ({
     x: featureToNumber(record, xFeature, xCategoryMap),
-    y: featureToNumber(record, yFeature, yCategoryMap)
+    y: featureToNumber(record, yFeature, yCategoryMap),
   }));
 }
 
@@ -346,17 +418,14 @@ function featureToNumber(record, feature, categoryMap) {
     return Number(value);
   }
 
-  const parsed = Number(value);
-  if (!Number.isNaN(parsed) && feature.type !== "discrete") {
-    return parsed;
-  }
-
   return categoryMap.get(value);
 }
 
 function buildTicks(min, max, feature) {
   if (feature.type !== "numerical") {
-    const values = [...new Set(state.data.map((record) => record[feature.key]))];
+    const values = [
+      ...new Set(state.data.map((record) => record[feature.key])),
+    ];
     const numericLike = values.every((value) => !Number.isNaN(Number(value)));
     if (!numericLike) {
       return values.map((value, index) => ({ value: index + 1, label: value }));
@@ -390,7 +459,9 @@ function niceStep(roughStep) {
 }
 
 function runKMeans(points, clusterCount, iterations) {
-  const centroids = points.slice(0, clusterCount).map((point) => ({ ...point }));
+  const centroids = points
+    .slice(0, clusterCount)
+    .map((point) => ({ ...point }));
   let assignments = new Array(points.length).fill(0);
 
   for (let iteration = 0; iteration < iterations; iteration += 1) {
@@ -407,7 +478,11 @@ function runKMeans(points, clusterCount, iterations) {
       return bestCluster;
     });
 
-    const sums = Array.from({ length: clusterCount }, () => ({ x: 0, y: 0, count: 0 }));
+    const sums = Array.from({ length: clusterCount }, () => ({
+      x: 0,
+      y: 0,
+      count: 0,
+    }));
     points.forEach((point, index) => {
       const bucket = sums[assignments[index]];
       bucket.x += point.x;
@@ -422,7 +497,7 @@ function runKMeans(points, clusterCount, iterations) {
       }
       centroids[index] = {
         x: bucket.x / bucket.count,
-        y: bucket.y / bucket.count
+        y: bucket.y / bucket.count,
       };
     });
   }
@@ -433,7 +508,7 @@ function runKMeans(points, clusterCount, iterations) {
 function runHierarchical(points, clusterCount, linkage) {
   let clusters = points.map((point, index) => ({
     id: index,
-    members: [index]
+    members: [index],
   }));
 
   while (clusters.length > clusterCount) {
@@ -442,7 +517,12 @@ function runHierarchical(points, clusterCount, linkage) {
 
     for (let i = 0; i < clusters.length; i += 1) {
       for (let j = i + 1; j < clusters.length; j += 1) {
-        const distance = linkageDistance(clusters[i], clusters[j], points, linkage);
+        const distance = linkageDistance(
+          clusters[i],
+          clusters[j],
+          points,
+          linkage,
+        );
         if (distance < bestDistance) {
           bestDistance = distance;
           bestPair = [i, j];
@@ -451,11 +531,16 @@ function runHierarchical(points, clusterCount, linkage) {
     }
 
     const [firstIndex, secondIndex] = bestPair;
-    const mergedMembers = [...clusters[firstIndex].members, ...clusters[secondIndex].members];
-    clusters = clusters.filter((_, index) => index !== firstIndex && index !== secondIndex);
+    const mergedMembers = [
+      ...clusters[firstIndex].members,
+      ...clusters[secondIndex].members,
+    ];
+    clusters = clusters.filter(
+      (_, index) => index !== firstIndex && index !== secondIndex,
+    );
     clusters.push({
       id: `${firstIndex}-${secondIndex}-${clusters.length}`,
-      members: mergedMembers
+      members: mergedMembers,
     });
   }
 
@@ -472,7 +557,9 @@ function linkageDistance(clusterA, clusterB, points, linkage) {
   const distances = [];
   clusterA.members.forEach((memberA) => {
     clusterB.members.forEach((memberB) => {
-      distances.push(Math.sqrt(squaredDistance(points[memberA], points[memberB])));
+      distances.push(
+        Math.sqrt(squaredDistance(points[memberA], points[memberB])),
+      );
     });
   });
 
@@ -497,7 +584,7 @@ function getFeature(key) {
 
 function formatFeatureValue(record, feature) {
   const value = record[feature.key];
-  if (feature.type === "discrete" || feature.type === "uploaded") {
+  if (feature.type === "discrete") {
     return value;
   }
   if (feature.formatter) {
@@ -594,13 +681,52 @@ function applyDataset(rows, features, name) {
 
 function buildUploadedFeatures(headers, rows) {
   return headers.map((header) => {
-    const numeric = rows.every((row) => row[header] !== "" && !Number.isNaN(Number(row[header])));
     return {
       key: header,
       label: prettifyLabel(header),
-      type: numeric ? "numerical" : "uploaded"
+      type: inferUploadedFeatureType(header, rows),
     };
   });
+}
+
+function inferUploadedFeatureType(header, rows) {
+  const values = rows
+    .map((row) => String(row[header] ?? "").trim())
+    .filter((value) => value !== "");
+
+  if (!values.length) {
+    return "discrete";
+  }
+
+  const numericValues = values.filter((value) => !Number.isNaN(Number(value)));
+  const numericRatio = numericValues.length / values.length;
+
+  if (numericRatio < 0.9) {
+    return "discrete";
+  }
+
+  const lowerHeader = header.toLowerCase();
+  if (
+    lowerHeader === "id" ||
+    lowerHeader.endsWith("_id") ||
+    lowerHeader.endsWith("id") ||
+    lowerHeader.includes("code") ||
+    lowerHeader.includes("zip") ||
+    lowerHeader.includes("postal") ||
+    lowerHeader.includes("phone")
+  ) {
+    return "discrete";
+  }
+
+  const uniqueCount = new Set(values).size;
+  const uniqueRatio = uniqueCount / values.length;
+  const allIntegerLike = numericValues.every((value) => Number.isInteger(Number(value)));
+
+  if (allIntegerLike && uniqueRatio <= 0.2) {
+    return "discrete";
+  }
+
+  return "numerical";
 }
 
 function prettifyLabel(header) {
@@ -684,15 +810,40 @@ function generateCustomerData(count, seed) {
 
   return Array.from({ length: count }, (_, index) => {
     const baseCluster = index % 3;
-    const age = randomBetween(random, 21 + baseCluster * 6, 62 - baseCluster * 3);
-    const income = randomBetween(random, 28 + baseCluster * 24, 72 + baseCluster * 28);
-    const spendingScore = randomBetween(random, baseCluster === 0 ? 30 : 50 + baseCluster * 12, baseCluster === 0 ? 65 : 82 + baseCluster * 8);
-    const tenureMonths = randomBetween(random, 4 + baseCluster * 9, 44 + baseCluster * 18);
-    const visitsPerMonth = randomBetween(random, 1 + baseCluster, 7 + baseCluster * 2);
-    const satisfaction = randomBetween(random, 55 + baseCluster * 10, 82 + baseCluster * 7);
+    const age = randomBetween(
+      random,
+      21 + baseCluster * 6,
+      62 - baseCluster * 3,
+    );
+    const income = randomBetween(
+      random,
+      28 + baseCluster * 24,
+      72 + baseCluster * 28,
+    );
+    const spendingScore = randomBetween(
+      random,
+      baseCluster === 0 ? 30 : 50 + baseCluster * 12,
+      baseCluster === 0 ? 65 : 82 + baseCluster * 8,
+    );
+    const tenureMonths = randomBetween(
+      random,
+      4 + baseCluster * 9,
+      44 + baseCluster * 18,
+    );
+    const visitsPerMonth = randomBetween(
+      random,
+      1 + baseCluster,
+      7 + baseCluster * 2,
+    );
+    const satisfaction = randomBetween(
+      random,
+      55 + baseCluster * 10,
+      82 + baseCluster * 7,
+    );
     const region = regions[(index + baseCluster) % regions.length];
     const segment = segments[baseCluster];
-    const membership = memberships[Math.min(2, Math.floor((spendingScore - 20) / 30))];
+    const membership =
+      memberships[Math.min(2, Math.floor((spendingScore - 20) / 30))];
     const channel = channels[(index * 2 + baseCluster) % channels.length];
 
     return {
@@ -707,7 +858,7 @@ function generateCustomerData(count, seed) {
       region,
       segment,
       membership,
-      channel
+      channel,
     };
   });
 }
