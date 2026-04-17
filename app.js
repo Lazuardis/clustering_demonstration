@@ -215,16 +215,18 @@ function fitClusters() {
     4,
   );
   state.params[state.algorithm] = { clusterCount };
+  const projectedPoints = getProjectedPoints();
+  const normalizedPoints = normalizePointsForClustering(projectedPoints);
 
   if (state.algorithm === "kmeans") {
     state.clusterAssignments = runKMeans(
-      getProjectedPoints(),
+      normalizedPoints,
       clusterCount,
       16,
     );
   } else {
     state.clusterAssignments = runHierarchical(
-      getProjectedPoints(),
+      normalizedPoints,
       clusterCount,
       "average",
     );
@@ -401,6 +403,36 @@ function getProjectedPoints() {
     x: featureToNumber(record, xFeature, xCategoryMap),
     y: featureToNumber(record, yFeature, yCategoryMap),
   }));
+}
+
+function normalizePointsForClustering(points) {
+  if (!points.length) {
+    return [];
+  }
+
+  const xValues = points.map((point) => point.x);
+  const yValues = points.map((point) => point.y);
+  const xStats = getNormalizationStats(xValues);
+  const yStats = getNormalizationStats(yValues);
+
+  return points.map((point) => ({
+    x: normalizeValue(point.x, xStats),
+    y: normalizeValue(point.y, yStats),
+  }));
+}
+
+function getNormalizationStats(values) {
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance =
+    values.reduce((sum, value) => sum + (value - mean) ** 2, 0) /
+    values.length;
+  const scale = Math.sqrt(variance) || 1;
+
+  return { mean, scale };
+}
+
+function normalizeValue(value, stats) {
+  return (value - stats.mean) / stats.scale;
 }
 
 function buildCategoryMap(feature) {
